@@ -55,7 +55,7 @@ namespace Lebo.Controllers
                             .Select(x => new PortfolioImage
                             {
                                 CropedUrl = x.GetCropUrl("small"),
-                                OriginalUrl = x.Url()
+                                OriginalUrl = x.GetCropUrl("preview")
                             })
                             .ToList()
                     };

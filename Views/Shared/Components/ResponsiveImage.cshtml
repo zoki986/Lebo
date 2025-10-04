@@ -1,0 +1,117 @@
+@model ResponsiveImageModel
+@using Umbraco.Cms.Core.Media
+
+@{
+    // Generate responsive image URLs with different sizes
+    var baseUrl = Model.ImageUrl;
+    var alt = Model.Alt ?? "";
+    var cssClass = Model.CssClass ?? "";
+    var loading = Model.Loading ?? "lazy";
+    
+    // Generate different sizes for responsive loading
+    var sizes = new Dictionary<string, string>
+    {
+        ["small"] = Model.ImageUrl + "?width=400&quality=70",
+        ["medium"] = Model.ImageUrl + "?width=800&quality=80", 
+        ["large"] = Model.ImageUrl + "?width=1200&quality=85",
+        ["xlarge"] = Model.ImageUrl + "?width=1600&quality=90"
+    };
+    
+    // WebP versions for modern browsers
+    var webpSizes = new Dictionary<string, string>
+    {
+        ["small"] = Model.ImageUrl + "?width=400&quality=70&format=webp",
+        ["medium"] = Model.ImageUrl + "?width=800&quality=80&format=webp",
+        ["large"] = Model.ImageUrl + "?width=1200&quality=85&format=webp",
+        ["xlarge"] = Model.ImageUrl + "?width=1600&quality=90&format=webp"
+    };
+    
+    // Placeholder for blur-up effect
+    var placeholder = Model.ImageUrl + "?width=20&height=20&quality=30";
+}
+
+<picture class="responsive-image-container @cssClass">
+    @* WebP sources for modern browsers *@
+    <source 
+        srcset="@webpSizes["small"] 400w, @webpSizes["medium"] 800w, @webpSizes["large"] 1200w, @webpSizes["xlarge"] 1600w"
+        sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        type="image/webp">
+    
+    @* Fallback JPEG sources *@
+    <source 
+        srcset="@sizes["small"] 400w, @sizes["medium"] 800w, @sizes["large"] 1200w, @sizes["xlarge"] 1600w"
+        sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        type="image/jpeg">
+    
+    @* Fallback img element *@
+    <img 
+        src="@placeholder" 
+        data-src="@sizes["medium"]"
+        data-main-url="@Model.FullSizeUrl"
+        alt="@alt" 
+        loading="@loading"
+        class="portfolio-image responsive-image"
+        style="filter: blur(5px); transition: filter 0.3s ease;">
+</picture>
+
+@if (Model.ShowCaption && !string.IsNullOrEmpty(Model.Caption))
+{
+    <figcaption class="image-caption">@Model.Caption</figcaption>
+}
+
+<style>
+.responsive-image-container {
+    display: block;
+    position: relative;
+    overflow: hidden;
+}
+
+.responsive-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.responsive-image.loaded {
+    filter: none !important;
+}
+
+.responsive-image.loading {
+    filter: blur(5px);
+}
+
+.image-caption {
+    font-size: 0.875rem;
+    color: #666;
+    text-align: center;
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+/* Progressive loading animation */
+@keyframes shimmer {
+    0% { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+}
+
+.responsive-image-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    background-size: 200px 100%;
+    animation: shimmer 1.5s infinite;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.responsive-image-container.loading::before {
+    opacity: 1;
+}
+</style>

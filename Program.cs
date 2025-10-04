@@ -21,12 +21,16 @@ builder.CreateUmbracoBuilder()
 builder.Services.AddScoped<IPortfolioMediaService, PortfolioMediaService>();
 builder.Services.AddScoped<IPortfolioCacheService, PortfolioCacheService>();
 builder.Services.AddScoped<IContactService, ContactService>();
+builder.Services.AddScoped<IImageOptimizationService, ImageOptimizationService>();
 
 
 
 // Caching services
 builder.Services.AddMemoryCache();
 builder.Services.AddResponseCaching();
+
+// HTTP client for image optimization
+builder.Services.AddHttpClient();
 
 // Image warming services (using Umbraco's background job system)
 //builder.Services.AddRecurringBackgroundJob<ImageWarmingBackgroundTask>();
